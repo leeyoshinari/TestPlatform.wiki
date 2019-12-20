@@ -65,3 +65,4 @@
     quit // 退出
     ```
     如果没有telnet命令，可以安装`yum install telnet -y`<br>
+17. 在windows系统下，如果需要连接stmp服务器，也需要设置主机名和域名；win10系统在`C:\Windows\System32\drivers\etc`文件夹下，修改hosts文件，添加`192.168.80.10 mail.aa.com`即可。
