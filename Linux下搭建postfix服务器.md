@@ -1,5 +1,5 @@
 ## 环境准备
-1. Linux服务器一台，IP地址：192.31.98.10<br>
+1. Linux服务器一台，IP地址：192.168.80.10<br>
 2. 邮件域名：mail.aa.com<br>
 
 ## 步骤
@@ -10,6 +10,7 @@
    `yum install bind -y`
 
 3. `vi /etc/named.conf`，修改内容如下<br>
+   
    检查语法错误`named-checkconf`
 
 4. `vi /etc/named.rfc1912.zones`，在文件末尾加入以下内容：<br>
@@ -40,3 +41,8 @@
     home_mailbox = Maildir/&nbsp;&nbsp;&nbsp;&nbsp;//邮件存储的位置<br>
 12. 检查语法错误`postfix check`<br>
 13. 开启服务`systenctl start postfix`<br>
+14. 设置主机名及域名`vi /etc/hosts`<br>
+    192.168.80.10 mail.aa.com
+15. 创建用户账号<br>
+    `useradd test`
+    `echo ‘123456’ | passwd --stdin test`
