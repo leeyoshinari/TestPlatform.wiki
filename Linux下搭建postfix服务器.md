@@ -1,0 +1,42 @@
+## 环境准备
+1. Linux服务器一台，IP地址：192.31.98.10<br>
+2. 邮件域名：mail.aa.com<br>
+
+## 步骤
+1. 关闭防火墙<br>
+   `systemctl stop firewalld`
+
+2. 安装DNS服务<br>
+   `yum install bind -y`
+
+3. `vi /etc/named.conf`，修改内容如下<br>
+   检查语法错误`named-checkconf`
+
+4. `vi /etc/named.rfc1912.zones`，在文件末尾加入以下内容：<br>
+   检查语法错误`named-checkconf`
+
+5. `cd /var/named`<br>
+   5.1 创建正向区域数据配置文件`cp -p named.localhost aa.com.zone`<br>
+       编辑正向区域数据配置文件`vi aa.com.zone`<br>
+   5.2 创建反向区域数据配置文件`cp -p named.localhost aa.com.local`<br>
+       编辑反向区域数据配置文件`vi aa.com.local`<br>
+
+   检查语法错误`named-checkconf`
+
+6. 启动DNS服务`systemctl start named`<br>
+7. 设置开机启动`systemctl enable named`<br>
+8. 设置服务器域名`vi /etc/resolv.conf`<br>
+9. 解析验证`nslookup mail.aa.com`，成功如下图：<br>
+10. 验证是否支持cyrus dovecot功能`postconf –a`<br>
+   （若postfix已安装好，则会支持这两个功能，若不支持，表示postfix未安装好）<br>
+11. 修改主配置文件`vi /etc/postfix/main.cf`<br>
+    myhostname =mail.aa.com&nbsp;&nbsp;&nbsp;&nbsp;//主机名<br>
+    mydomain = aa.com&nbsp;&nbsp;&nbsp;&nbsp;//设置本地网络的邮件域<br>
+    myorigin = $mydomain&nbsp;&nbsp;&nbsp;&nbsp;//发件人的邮件域名<br>
+    inet_interfaces = all&nbsp;&nbsp;&nbsp;&nbsp;//设置postfix监听的网络端口<br>
+    mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain&nbsp;&nbsp;&nbsp;&nbsp;//设置可接收邮件的主机名或域名<br>
+    mynetworks = 192.168.0.0/24, 127.0.0.0/8&nbsp;&nbsp;&nbsp;&nbsp;//指定了本地网络的IP段，默认只包含主机自己<br>
+    relay_domains = $mydestination, outlook.com&nbsp;&nbsp;&nbsp;&nbsp;//设置可转发来自哪些域名或主机名的邮件<br>
+    home_mailbox = Maildir/&nbsp;&nbsp;&nbsp;&nbsp;//邮件存储的位置<br>
+12. 检查语法错误`postfix check`<br>
+13. 开启服务`systenctl start postfix`<br>
